@@ -1,0 +1,15 @@
+{
+  "name": "tienda-plantilla",
+  "private": true,
+  "type": "module",
+  "description": "Plantilla de tienda sin pagos: web estática + panel de administración (Netlify Functions + Netlify Blobs)",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.23.0"
+  }
+}

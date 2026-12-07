@@ -1,0 +1,19 @@
+# Sitio estático (sin paso de compilación) + funciones para el panel de administración.
+[build]
+  publish = "site"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# El panel y la API no deben aparecer en buscadores.
+[[headers]]
+  for = "/adminpanel/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

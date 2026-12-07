@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111311">
+  <title>¡Pedido enviado!</title>
+  <link rel="icon" href="images/logo.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo"><img src="images/logo.png" alt="" data-shop="logo"><span data-shop="name">Mi Tienda</span></a>
+    </div>
+  </header>
+  <main class="container">
+    <div class="thanks">
+      <h1>¡Gracias por tu pedido!</h1>
+      <p>Hemos recibido tu pedido. Te contactaremos pronto con la confirmación y el importe total.</p>
+      <a href="index.html" class="btn btn-primary">Volver a la tienda</a>
+    </div>
+  </main>
+  <script>
+    // Si se llegó aquí por el envío sin JavaScript, vaciamos igualmente el carrito.
+    try { localStorage.removeItem("tienda-cart-v2"); } catch (e) {}
+    // Nombre, logo y colores guardados en el panel → Apariencia.
+    (function () {
+      var s = ShopTheme.cached();
+      ShopTheme.apply(s);
+      document.title = "¡Pedido enviado! · " + s.shopName;
+      ShopTheme.load().then(function (fresh) { ShopTheme.apply(fresh); document.title = "¡Pedido enviado! · " + fresh.shopName; });
+    })();
+  </script>
+</body>
+</html>

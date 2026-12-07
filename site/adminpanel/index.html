@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#111311">
+  <title>Panel de administración</title>
+  <link rel="icon" href="../images/logo.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body class="admin">
+  <!-- Login -->
+  <section id="login-view" class="login-view" hidden>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <img src="../images/logo.png" alt="" class="login-logo" data-shop="logo">
+      <h1>Panel de administración</h1>
+      <div class="field">
+        <label for="login-user">Usuario</label>
+        <input id="login-user" name="username" autocomplete="username" autocapitalize="off" required>
+      </div>
+      <div class="field">
+        <label for="login-pass">Contraseña</label>
+        <input id="login-pass" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="form-error" id="login-error" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="login-btn">Entrar</button>
+    </form>
+  </section>
+
+  <!-- Panel -->
+  <div id="panel-view" hidden>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="../" class="logo" target="_blank" rel="noopener"><img src="../images/logo.png" alt="" data-shop="logo"><span>Admin</span></a>
+        <div class="admin-actions">
+          <a class="btn-link" href="../" target="_blank" rel="noopener">Ver tienda ↗</a>
+          <button class="btn-link" id="open-password">Cambiar contraseña</button>
+          <button class="btn-link" id="logout">Salir</button>
+        </div>
+      </div>
+      <div class="container">
+        <nav class="main-nav admin-tabs">
+          <a href="#" data-tab="products" class="active">Productos</a>
+          <a href="#" data-tab="sections">Secciones</a>
+          <a href="#" data-tab="appearance">Apariencia</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <p class="banner warn" id="default-warning" hidden>
+        ⚠ Estás usando la contraseña por defecto. <button class="btn-link" id="warn-change">Cámbiala ahora</button>
+      </p>
+      <p class="banner info" id="seed-info" hidden>
+        Todavía no has guardado cambios desde el panel: se muestra el catálogo inicial. Se guardará en cuanto hagas el primer cambio.
+      </p>
+
+      <!-- Products -->
+      <section id="tab-products">
+        <div class="toolbar">
+          <select id="filter-section" aria-label="Filtrar por sección"></select>
+          <button class="btn btn-primary" id="new-product">+ Nuevo producto</button>
+        </div>
+        <div id="product-list" class="admin-list"></div>
+      </section>
+
+      <!-- Sections -->
+      <section id="tab-sections" hidden>
+        <div class="toolbar">
+          <span class="muted">El orden de esta lista es el orden del menú de la tienda.</span>
+          <button class="btn btn-primary" id="new-section">+ Nueva sección</button>
+        </div>
+        <div id="section-list" class="admin-list"></div>
+      </section>
+
+      <!-- Appearance -->
+      <section id="tab-appearance" hidden>
+        <form id="appearance-form" class="appearance" novalidate>
+          <div class="appearance-fields">
+            <fieldset class="field">
+              <legend>Marca</legend>
+              <div class="field">
+                <label for="a-name">Nombre de la marca *</label>
+                <input id="a-name" maxlength="60" required>
+              </div>
+              <div class="field">
+                <label for="a-tagline">Lema (se ve en la portada)</label>
+                <input id="a-tagline" maxlength="120">
+              </div>
+              <div class="field">
+                <label for="a-email">Email de contacto *</label>
+                <input id="a-email" type="email" maxlength="254" autocapitalize="off" required>
+                <p class="small muted">Es el email que ven los clientes en la tienda. Los pedidos llegan al email de la variable <code>ORDER_EMAIL</code> en Netlify (o a este, si no existe): si cambias de email, cámbialo también allí y en tu cuenta de Resend.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend>Logo</legend>
+              <div class="logo-row">
+                <img id="a-logo-preview" class="logo-preview" alt="Logo actual">
+                <div>
+                  <label class="btn btn-light upload-btn">
+                    Cambiar logo
+                    <input type="file" id="a-logo-upload" accept="image/png,image/jpeg,image/webp" hidden>
+                  </label>
+                  <button type="button" class="btn-link" id="a-logo-reset">Restaurar logo original</button>
+                  <p class="small muted" id="a-logo-status">Mejor en PNG con fondo transparente, cuadrado o casi.</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend>Colores</legend>
+              <div class="color-grid">
+                <label class="color-field"><input type="color" id="a-accent"> <span>Principal<small>Botones, sección activa, precios</small></span></label>
+                <label class="color-field"><input type="color" id="a-dark"> <span>Cabecera y pie<small>También la portada (texto en blanco)</small></span></label>
+                <label class="color-field"><input type="color" id="a-background"> <span>Fondo<small>Fondo de la página</small></span></label>
+              </div>
+              <p class="banner warn small" id="a-color-warn" hidden></p>
+              <button type="button" class="btn-link" id="a-colors-reset">Restaurar colores originales</button>
+            </fieldset>
+            <p class="form-error" id="appearance-error" hidden></p>
+            <div class="appearance-save">
+              <button type="submit" class="btn btn-primary" id="save-appearance">Guardar apariencia</button>
+              <span class="small muted" id="appearance-dirty" hidden>Cambios sin guardar</span>
+            </div>
+          </div>
+
+          <div class="appearance-preview">
+            <p class="small muted">Vista previa</p>
+            <div class="preview-shop" id="preview-shop">
+              <div class="preview-header"><img id="pv-logo" alt=""><span id="pv-name"></span><span class="preview-cart">Carrito</span></div>
+              <div class="preview-nav"><span class="active">Inicio</span><span>Sección</span><span>Cómo pedir</span></div>
+              <div class="preview-body">
+                <div class="preview-hero"><strong id="pv-name2"></strong><small id="pv-tagline"></small></div>
+                <div class="preview-card"><span>Producto</span><b>12,50 €</b></div>
+                <span class="preview-btn">Añadir al carrito</span>
+              </div>
+              <div class="preview-footer" id="pv-email"></div>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Product editor -->
+  <dialog id="product-dialog" class="admin-dialog">
+    <form id="product-form" method="dialog" novalidate>
+      <div class="dialog-head">
+        <h2 id="product-dialog-title">Producto</h2>
+        <button type="button" class="icon-button" data-cancel aria-label="Cerrar">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="field">
+          <label for="p-title">Título *</label>
+          <input id="p-title" maxlength="120" required>
+        </div>
+        <fieldset class="field">
+          <legend>Secciones *</legend>
+          <div id="p-sections" class="check-grid"></div>
+        </fieldset>
+        <div class="field">
+          <label for="p-description">Descripción</label>
+          <textarea id="p-description" rows="3" maxlength="2000"></textarea>
+        </div>
+
+        <fieldset class="field">
+          <legend>Fotos</legend>
+          <div id="p-images" class="image-grid"></div>
+          <label class="btn btn-light upload-btn">
+            + Añadir fotos
+            <input type="file" id="p-upload" accept="image/*" multiple hidden>
+          </label>
+          <p class="small muted" id="p-upload-status"></p>
+          <p class="small muted">La primera foto es la que se ve en la tarjeta. Usa ← → para ordenarlas.</p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Precio</legend>
+          <div class="radio-row">
+            <label><input type="radio" name="price-mode" value="single" checked> Precio único</label>
+            <label><input type="radio" name="price-mode" value="options"> Varias opciones</label>
+            <label><input type="radio" name="price-mode" value="ask"> Consultar precio</label>
+          </div>
+          <div id="price-single" class="field">
+            <label for="p-price">Precio (€)</label>
+            <input id="p-price" type="number" min="0" step="0.01" inputmode="decimal">
+          </div>
+          <div id="price-options" hidden>
+            <p class="small muted">Ej.: «Sin logo» 1,00 € · «Con logo» 1,25 €. Puedes elegir qué foto se muestra con cada opción.</p>
+            <div id="p-options"></div>
+            <button type="button" class="btn btn-light" id="add-option">+ Añadir opción</button>
+          </div>
+        </fieldset>
+        <p class="form-error" id="product-error" hidden></p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-light" data-cancel>Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="save-product">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Section editor -->
+  <dialog id="section-dialog" class="admin-dialog small">
+    <form id="section-form" method="dialog" novalidate>
+      <div class="dialog-head">
+        <h2 id="section-dialog-title">Sección</h2>
+        <button type="button" class="icon-button" data-cancel aria-label="Cerrar">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="field">
+          <label for="s-name">Nombre *</label>
+          <input id="s-name" maxlength="80" required>
+        </div>
+        <div class="field">
+          <label for="s-description">Descripción</label>
+          <textarea id="s-description" rows="2" maxlength="300"></textarea>
+        </div>
+        <fieldset class="field">
+          <legend>Imagen de la portada</legend>
+          <img id="s-image-preview" class="section-preview" alt="" hidden>
+          <label class="btn btn-light upload-btn">
+            Elegir imagen
+            <input type="file" id="s-upload" accept="image/*" hidden>
+          </label>
+          <p class="small muted" id="s-upload-status"></p>
+        </fieldset>
+        <p class="form-error" id="section-error" hidden></p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-light" data-cancel>Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="save-section">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Password -->
+  <dialog id="password-dialog" class="admin-dialog small">
+    <form id="password-form" method="dialog" novalidate>
+      <div class="dialog-head">
+        <h2>Cambiar usuario y contraseña</h2>
+        <button type="button" class="icon-button" data-cancel aria-label="Cerrar">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="field">
+          <label for="pw-user">Usuario</label>
+          <input id="pw-user" autocomplete="username" autocapitalize="off" required>
+        </div>
+        <div class="field">
+          <label for="pw-current">Contraseña actual</label>
+          <input id="pw-current" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label for="pw-new">Nueva contraseña (mínimo 6 caracteres)</label>
+          <input id="pw-new" type="password" autocomplete="new-password" minlength="6" required>
+        </div>
+        <div class="field">
+          <label for="pw-repeat">Repite la nueva contraseña</label>
+          <input id="pw-repeat" type="password" autocomplete="new-password" required>
+        </div>
+        <p class="form-error" id="password-error" hidden></p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-light" data-cancel>Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="save-password">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span></div>
+
+  <script src="../js/products.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
