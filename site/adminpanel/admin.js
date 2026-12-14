@@ -632,6 +632,7 @@
     $("a-name").value = s.shopName;
     $("a-tagline").value = s.tagline;
     $("a-email").value = s.email;
+    $("a-owner").value = s.owner;
     $("a-accent").value = s.colors.accent;
     $("a-dark").value = s.colors.dark;
     $("a-background").value = s.colors.background;
@@ -643,6 +644,7 @@
     look.shopName = $("a-name").value;
     look.tagline = $("a-tagline").value;
     look.email = $("a-email").value;
+    look.owner = $("a-owner").value;
     look.colors = { accent: $("a-accent").value, dark: $("a-dark").value, background: $("a-background").value };
     return look;
   }
@@ -665,7 +667,7 @@
     $("a-color-warn").textContent = warn.join(" ");
     $("a-color-warn").hidden = !warn.length;
 
-    const clean = (x) => JSON.stringify(ShopTheme.merge({ ...x, shopName: x.shopName.trim(), email: x.email.trim(), tagline: x.tagline.trim() }));
+    const clean = (x) => JSON.stringify(ShopTheme.merge({ ...x, shopName: x.shopName.trim(), email: x.email.trim(), tagline: x.tagline.trim(), owner: x.owner.trim() }));
     $("appearance-dirty").hidden = clean(s) === clean(settings);
   }
 

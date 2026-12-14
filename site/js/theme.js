@@ -14,6 +14,7 @@
     shopName: "Mi Tienda",
     tagline: "Pon aquí el lema de tu tienda",
     email: "tu-email@ejemplo.com", // se sustituye por ORDER_EMAIL de Netlify o por el email guardado en el panel
+    owner: "", // titular para la política de privacidad: nombre, NIF/DNI y dirección (opcional)
     logo: "images/logo.png",
     colors: {
       accent: "#4f8a2b", // botones, sección activa, precios
@@ -33,6 +34,7 @@
       shopName: pick(s.shopName, DEFAULTS.shopName),
       tagline: typeof s.tagline === "string" ? s.tagline : DEFAULTS.tagline,
       email: pick(s.email, DEFAULTS.email),
+      owner: typeof s.owner === "string" ? s.owner.trim() : DEFAULTS.owner,
       logo: pick(s.logo, DEFAULTS.logo),
       colors: {
         accent: color(c.accent, DEFAULTS.colors.accent),
@@ -83,13 +85,18 @@
 
   /**
    * Applies everything to the page. Elements opt in with data attributes:
-   *   data-shop="name" | "tagline" | "email" (text + mailto) | "logo" (img src)
+   *   data-shop="name" | "tagline" | "email" (text + mailto) | "logo" (img src) | "owner" (hidden when empty)
    */
   function apply(settings, base = "") {
     applyColors(settings.colors);
     if (!document.body) return;
     document.querySelectorAll('[data-shop="name"]').forEach((el) => (el.textContent = settings.shopName));
     document.querySelectorAll('[data-shop="tagline"]').forEach((el) => (el.textContent = settings.tagline));
+    document.querySelectorAll('[data-shop="owner"]').forEach((el) => {
+      el.textContent = settings.owner;
+      const row = el.closest("[data-shop-row]");
+      if (row) row.hidden = !settings.owner;
+    });
     document.querySelectorAll('[data-shop="email"]').forEach((el) => {
       el.textContent = settings.email;
       if (el.tagName === "A") el.href = `mailto:${settings.email}`;

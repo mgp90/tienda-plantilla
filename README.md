@@ -25,7 +25,7 @@ Necesitas una cuenta de [GitHub](https://github.com), de [Netlify](https://netli
 4. **Configura tu email y la contraseña del panel** con las variables del apartado siguiente,
    y vuelve a desplegar.
 5. **Entra en el panel**: `https://TU-WEB.netlify.app/adminpanel/` con el usuario `ADMIN_USER`
-   (o **admin**) y la contraseña `ADMIN_PASSWORD`. En **Apariencia** pon tu nombre, logo y colores.
+   (o **admin**) y la contraseña `ADMIN_PASSWORD`. En **Apariencia** pon tu nombre, logo, colores y el **titular** (para la política de privacidad).
    Haz un pedido de prueba (revisa también la carpeta de spam).
 
 ## Variables de Netlify (tu email y tu contraseña)
@@ -79,6 +79,7 @@ el motivo. Aunque falle el email, el pedido queda siempre guardado en **Forms �
 |---|---|
 | `site/` | **La web** (lo único que se publica) |
 | `site/index.html` | Portada, secciones, ventana de producto, carrito y formulario de pedido |
+| `site/privacidad.html` | Política de privacidad (usa el nombre, email y titular del panel) |
 | `site/js/products.js` | Catálogo de ejemplo (se usa hasta el primer cambio guardado desde el panel) |
 | `site/js/theme.js` | Nombre, lema, logo y colores iniciales |
 | `site/js/app.js` | Lógica de la tienda |
@@ -148,6 +149,20 @@ Después crea sus copias `.webp`, un 30 % más ligeras (opcional: sin ellas la w
 ```powershell
 python scripts/crear-webp.py
 ```
+
+## Privacidad (RGPD)
+
+- La página `site/privacidad.html` (enlazada en el pie y en el formulario) explica qué datos se recogen,
+  para qué, quién más los trata (Netlify, Resend) y cómo pedir su borrado. Usa el nombre y el email de
+  **Apariencia** y, si lo rellenas, el campo **Titular** (nombre o empresa, NIF/DNI y dirección).
+  Rellénalo: la ley pide identificar al responsable de los datos.
+- El formulario de pedido tiene una casilla obligatoria «He leído y acepto la política de privacidad».
+  El email de cada pedido indica «Política de privacidad: Aceptada».
+- La web no usa cookies ni analítica, así que no necesita aviso de cookies. Si añades Google Analytics,
+  un píxel o un vídeo de YouTube, necesitarás un aviso de cookies y permitirlo en la `Content-Security-Policy`.
+- Borra los pedidos antiguos de **Netlify → Forms → pedido** cuando ya no los necesites (y de tu email).
+- Es un texto orientativo, no asesoramiento legal. Si vendes como empresa o autónomo, la ley (LSSI)
+  pide además un aviso legal con tus datos; consúltalo con tu gestor.
 
 ## Velocidad
 

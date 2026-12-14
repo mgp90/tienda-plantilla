@@ -1,5 +1,5 @@
 /*
- * /api/settings — brand settings (name, tagline, contact email, logo, colours)
+ * /api/settings — brand settings (name, tagline, contact email, owner for the privacy page, logo, colours)
  *   GET  (public) -> settings. If never saved: { email: ORDER_EMAIL } when that variable is set, else 404
  *                    (the site fills in the rest with the defaults in site/js/theme.js)
  *   PUT  (admin)  -> saves after validation
@@ -28,6 +28,7 @@ function validate(s) {
     shopName,
     tagline: str(s.tagline, 120),
     email,
+    owner: str(s.owner, 200),
     logo,
     colors: { accent: c.accent.toLowerCase(), dark: c.dark.toLowerCase(), background: c.background.toLowerCase() },
     updatedAt: new Date().toISOString(),

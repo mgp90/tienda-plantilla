@@ -102,6 +102,7 @@ export const handler = async (event) => {
     comentarios: clean(d.comentarios, 3000),
     pedido: clean(d.pedido, 8000),
     total: oneLine(d.total, 60),
+    privacidad: d.privacidad ? "Aceptada" : "No consta",
   };
   // A real order always has a name and products (the shop fills them); anything else is junk.
   if (!order.nombre || !order.pedido) return { statusCode: 200, body: "Ignored (empty)" };
@@ -151,6 +152,8 @@ export const handler = async (event) => {
     "",
     `Comentarios: ${order.comentarios || "(ninguno)"}`,
     "",
+    `Política de privacidad: ${order.privacidad}`,
+    "",
     "Responde a este email para escribir directamente al cliente.",
   ].join("\n");
 
@@ -170,6 +173,7 @@ export const handler = async (event) => {
   <p style="margin:0 0 16px"><strong>Total productos: ${esc(order.total)}</strong></p>
   <h3 style="margin:0 0 6px">Comentarios</h3>
   <p style="white-space:pre-wrap;margin:0 0 16px">${esc(order.comentarios || "(ninguno)")}</p>
+  <p style="color:#666;font-size:13px;margin:0 0 6px">Política de privacidad: ${esc(order.privacidad)}</p>
   <p style="color:#666;font-size:13px">Responde a este email para escribir directamente al cliente.</p>
 </div>`;
 

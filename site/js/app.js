@@ -539,6 +539,11 @@
   function validate() {
     const errors = [];
     form.querySelectorAll("input[required]").forEach((input) => {
+      if (input.type === "checkbox") {
+        input.closest(".field").classList.toggle("invalid", !input.checked);
+        if (!input.checked) errors.push("Debes aceptar la política de privacidad.");
+        return;
+      }
       let ok = input.value.trim() !== "" && input.checkValidity();
       // Phone: only digits, spaces, +, -, ( ) and at least 9 digits
       if (ok && input.type === "tel") {
@@ -556,7 +561,8 @@
   }
 
   form.addEventListener("input", (e) => {
-    if (e.target.classList.contains("invalid") && e.target.value.trim()) e.target.classList.remove("invalid");
+    if (e.target.type === "checkbox") e.target.closest(".field").classList.toggle("invalid", !e.target.checked);
+    else if (e.target.classList.contains("invalid") && e.target.value.trim()) e.target.classList.remove("invalid");
   });
 
   const isLocal = ["localhost", "127.0.0.1", "[::1]", ""].includes(location.hostname) || location.protocol === "file:";

@@ -93,6 +93,11 @@
                 <input id="a-email" type="email" maxlength="254" autocapitalize="off" required>
                 <p class="small muted">Es el email que ven los clientes en la tienda. Los pedidos llegan al email de la variable <code>ORDER_EMAIL</code> en Netlify (o a este, si no existe): si cambias de email, cámbialo también allí y en tu cuenta de Resend.</p>
               </div>
+              <div class="field">
+                <label for="a-owner">Titular (para la política de privacidad)</label>
+                <input id="a-owner" maxlength="200" placeholder="Nombre y apellidos o empresa, NIF/DNI, dirección">
+                <p class="small muted">Opcional, pero recomendable: quién es responsable de los datos de los pedidos. Se muestra solo en la página <a href="../privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
+              </div>
             </fieldset>
 
             <fieldset class="field">

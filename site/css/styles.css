@@ -475,6 +475,15 @@ main.container { flex: 1; padding-top: 28px; padding-bottom: 48px; }
 .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
 .field input.invalid { border-color: #c0392b; background: #fdf1ef; }
 
+.check-field { display: flex; align-items: flex-start; gap: 8px; }
+.check-field input { width: 20px; height: 20px; padding: 0; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+.check-field label { margin: 0; line-height: 1.4; }
+.check-field.invalid label { color: #c0392b; }
+.legal { max-width: 760px; padding: 40px 16px 64px; }
+.legal h1 { margin: 0 0 8px; }
+.legal h2 { font-size: 1.15rem; margin: 28px 0 6px; }
+.legal p, .legal li { line-height: 1.6; }
+.legal ul { padding-left: 20px; }
 .form-error { color: #c0392b; font-size: 0.9rem; margin: 0 0 12px; white-space: pre-line; }
 .form-error[hidden] { display: none; }
 

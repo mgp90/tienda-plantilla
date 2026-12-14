@@ -113,7 +113,8 @@ mientras tanto aparece «Cambios sin guardar».
 | --- | --- |
 | Nombre de la marca | Cabecera, portada, pie y título de la pestaña del navegador |
 | Lema | Debajo del nombre en la portada |
-| Email de contacto | Pie, «Cómo pedir» y botón «Escríbenos» |
+| Email de contacto | Pie, «Cómo pedir», botón «Escríbenos» y política de privacidad |
+| Titular | Solo en la política de privacidad: tu nombre o empresa, NIF/DNI y dirección. Opcional, pero recomendable |
 | Logo | Cabecera, portada e icono de la pestaña del navegador |
 | Color principal | Botones, sección activa del menú y precios |
 | Cabecera y pie | Fondo de la cabecera, la portada y el pie (el texto encima es blanco) |
@@ -158,6 +159,10 @@ web, y la contraseña no cambia.
 
 Los pedidos no se ven en el panel: llegan por email y quedan guardados en Netlify. En la tienda no se
 paga nada; tú contactas al cliente para confirmar el pedido y el importe con el envío.
+
+Para enviar un pedido, el cliente debe marcar «He leído y acepto la política de privacidad» (la página
+está enlazada en el pie de la tienda). El email del pedido lo indica: «Política de privacidad: Aceptada».
+Usa sus datos solo para ese pedido, y borra los pedidos antiguos de Netlify → Forms cuando ya no los necesites.
 
 - **Por email**: cada pedido llega con el asunto «Nuevo pedido de …» e incluye nombre, teléfono, email,
   productos, total y comentarios. Pulsa **Responder** para escribir directamente al cliente.

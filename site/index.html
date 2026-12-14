@@ -37,7 +37,7 @@
   <footer class="site-footer">
     <div class="container">
       <p>© <span id="year"></span> <span data-shop="name">Mi Tienda</span></p>
-      <p class="small">No se realiza ningún pago en la web: al enviar tu pedido te contactaremos para confirmarlo · <a href="mailto:tu-email@ejemplo.com" data-shop="email">tu-email@ejemplo.com</a></p>
+      <p class="small">No se realiza ningún pago en la web: al enviar tu pedido te contactaremos para confirmarlo · <a href="mailto:tu-email@ejemplo.com" data-shop="email">tu-email@ejemplo.com</a> · <a href="privacidad.html">Política de privacidad</a></p>
     </div>
   </footer>
 
@@ -119,6 +119,10 @@
           <div class="field">
             <label for="f-comentarios">Comentarios (opcional)</label>
             <textarea id="f-comentarios" name="comentarios" rows="3"></textarea>
+          </div>
+          <div class="field check-field">
+            <input id="f-privacidad" name="privacidad" type="checkbox" value="Aceptada" required>
+            <label for="f-privacidad">He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> *</label>
           </div>
           <p class="form-error" id="form-error" hidden></p>
           <button type="submit" class="btn btn-primary btn-block" id="submit-order">Enviar pedido</button>
