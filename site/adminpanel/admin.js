@@ -109,7 +109,6 @@
 
   /* ======================= Panel ======================= */
   async function startPanel(session) {
-    $("default-warning").hidden = !session.isDefault;
     $("pw-user").value = session.user;
     try {
       const res = await fetch("/api/catalog", { cache: "no-store" });
@@ -729,6 +728,66 @@
     }
   });
 
+  /* ======================= Backup ======================= */
+  const bDialog = $("backup-dialog");
+  const showBackupError = (m) => {
+    $("backup-error").textContent = m;
+    $("backup-error").hidden = !m;
+  };
+  $("open-backup").addEventListener("click", () => {
+    showBackupError("");
+    bDialog.showModal();
+  });
+
+  $("backup-download").addEventListener("click", () => {
+    const backup = { type: "tienda-backup", version: 1, exportedAt: new Date().toISOString(), catalog, settings };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `copia-tienda-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("Copia descargada ✓");
+  });
+
+  $("backup-restore").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    showBackupError("");
+    let backup;
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error();
+      backup = JSON.parse(await file.text());
+      if (backup.type !== "tienda-backup" || !Array.isArray(backup.catalog?.sections) || !Array.isArray(backup.catalog?.products))
+        throw new Error();
+    } catch {
+      return showBackupError("Ese archivo no es una copia de seguridad de la tienda.");
+    }
+    const c = backup.catalog;
+    const when = backup.exportedAt ? new Date(backup.exportedAt).toLocaleString("es-ES") : "fecha desconocida";
+    if (!confirm(`¿Restaurar la copia del ${when}? (${c.sections.length} secciones, ${c.products.length} productos)\n\nSe sustituirán el catálogo y la apariencia actuales.`))
+      return;
+    try {
+      catalog = await api("/api/catalog", { method: "PUT", body: JSON.stringify({ sections: c.sections, products: c.products }) });
+      catalog.products.forEach((p) => (p.sectionId = [].concat(p.sectionId)));
+      if (backup.settings) {
+        settings = ShopTheme.merge(await api("/api/settings", { method: "PUT", body: JSON.stringify(ShopTheme.merge(backup.settings)) }));
+        localStorage.setItem(ShopTheme.CACHE_KEY, JSON.stringify(settings));
+        ShopTheme.apply(settings, "../");
+        fillAppearance(settings);
+      }
+      $("seed-info").hidden = true;
+      renderAll();
+      bDialog.close();
+      toast("Copia restaurada ✓");
+    } catch (err) {
+      if (!(err instanceof SessionExpired)) showBackupError(`No se pudo restaurar: ${err.message}`);
+    }
+  });
+
   /* ======================= Password ======================= */
   const pwDialog = $("password-dialog");
   function openPassword() {
@@ -738,7 +797,6 @@
     $("pw-current").focus();
   }
   $("open-password").addEventListener("click", openPassword);
-  $("warn-change").addEventListener("click", openPassword);
 
   $("password-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -746,7 +804,7 @@
       $("password-error").textContent = m;
       $("password-error").hidden = false;
     };
-    if ($("pw-new").value.length < 6) return err("La nueva contraseña debe tener al menos 6 caracteres.");
+    if ($("pw-new").value.length < 10) return err("La nueva contraseña debe tener al menos 10 caracteres.");
     if ($("pw-new").value !== $("pw-repeat").value) return err("Las contraseñas nuevas no coinciden.");
     $("save-password").disabled = true;
     try {
@@ -757,7 +815,6 @@
       token = data.token;
       sessionStorage.setItem(TOKEN_KEY, token);
       $("pw-user").value = data.user;
-      $("default-warning").hidden = true;
       pwDialog.close();
       toast("Usuario y contraseña actualizados ✓");
     } catch (e2) {

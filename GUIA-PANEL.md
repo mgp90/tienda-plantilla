@@ -11,7 +11,7 @@ El panel tiene tres pestañas:
 | Secciones | Crear, editar, ordenar y eliminar las categorías del menú |
 | Apariencia | Nombre de la marca, lema, email de contacto, logo y colores |
 
-Arriba a la derecha están siempre «Ver tienda ↗» (abre la tienda en otra pestaña), «Cambiar contraseña» y «Salir».
+Arriba a la derecha están siempre «Ver tienda ↗» (abre la tienda en otra pestaña), «Copia de seguridad», «Cambiar contraseña» y «Salir».
 
 > La tienda viene con productos, fotos y logo **de ejemplo**. Lo primero es cambiarlos por los tuyos:
 > Apariencia (nombre, logo, colores), luego Secciones y por último Productos.
@@ -22,17 +22,20 @@ El panel está en la dirección de tu tienda seguida de **/adminpanel/**, por ej
 `https://TU-WEB.netlify.app/adminpanel/`. No aparece enlazado en la tienda ni en los buscadores: guárdala en favoritos.
 
 1. Abre la dirección del panel.
-2. Escribe tu usuario y contraseña y pulsa **Entrar**. Los iniciales son **admin** y **1234**
-   (o los de las variables `ADMIN_USER` y `ADMIN_PASSWORD`, si las creaste en Netlify).
+2. Escribe tu usuario y contraseña y pulsa **Entrar**. La primera vez son los de las variables
+   `ADMIN_USER` (si no la creaste, el usuario es **admin**) y `ADMIN_PASSWORD` que pusiste en Netlify.
+   No hay contraseña por defecto: si el panel dice «El panel aún no tiene contraseña», crea
+   `ADMIN_PASSWORD` en Netlify (mínimo 10 caracteres) y vuelve a desplegar.
 3. Al terminar, pulsa **Salir**. Si no lo haces, la sesión se cierra sola a las 8 horas.
 
 ### Cambiar el usuario y la contraseña
 
-Hazlo la primera vez que entres: mientras uses la contraseña 1234, el panel muestra un aviso amarillo.
+Puedes cambiarlos cuando quieras. Al cambiarlos se cierran las sesiones abiertas en otros dispositivos.
 
-1. Pulsa **Cambiar contraseña** (arriba a la derecha) o **Cámbiala ahora** en el aviso.
+1. Pulsa **Cambiar contraseña** (arriba a la derecha).
 2. Escribe el usuario que quieras (de 3 a 40 caracteres: letras, números, punto, guion, guion bajo o @).
-3. Escribe la contraseña actual y la nueva dos veces (mínimo 6 caracteres).
+3. Escribe la contraseña actual y la nueva dos veces. La nueva debe tener al menos 10 caracteres,
+   ser distinta de la actual y no ser demasiado fácil (por ejemplo 1234567890 o password).
 4. Pulsa **Guardar**.
 
 Si te equivocas 5 veces seguidas al entrar, el panel se bloquea 15 minutos. Si olvidas la contraseña,
@@ -139,6 +142,18 @@ Al principio, el email de contacto es el de la variable `ORDER_EMAIL` de Netlify
 **Apariencia**, la tienda muestra ese. Los pedidos llegan siempre al email de `ORDER_EMAIL`: si cambias
 de email, cámbialo también en Netlify (y vuelve a desplegar) y en tu cuenta de Resend.
 
+## Copia de seguridad
+
+Haz una copia después de cambios importantes: si borras algo por error, la restauras y vuelve todo.
+
+1. Pulsa **Copia de seguridad** (arriba a la derecha).
+2. Pulsa **Descargar copia**. Se guarda un archivo `copia-tienda-AAAA-MM-DD.json` con todas las secciones,
+   productos (precios, opciones, descripciones) y la apariencia. Guárdalo en tu ordenador o en la nube.
+
+Para **restaurar**: **Copia de seguridad → Elegir archivo de copia…**, elige el archivo y confirma.
+Se sustituyen el catálogo y la apariencia actuales por los de la copia. Las fotos subidas siguen en la
+web, y la contraseña no cambia.
+
 ## Pedidos
 
 Los pedidos no se ven en el panel: llegan por email y quedan guardados en Netlify. En la tienda no se
@@ -159,10 +174,12 @@ Si un producto es «Consultar precio», el total llega como «… + a consultar�
 | No veo el cambio en la tienda | Recarga la página de la tienda. En el móvil, cierra la pestaña y vuelve a abrirla. |
 | «Tu sesión ha caducado» | Han pasado 8 horas o cambiaste la contraseña en otro sitio. Vuelve a entrar; lo que no habías guardado se pierde. |
 | «Demasiados intentos» al entrar | Espera 15 minutos y vuelve a probar. |
-| Olvidé la contraseña | En Netlify → Project configuration → Environment variables crea `ADMIN_USER` y `ADMIN_PASSWORD` con los datos nuevos. Después borra la clave `auth` del almacén `admin` en Netlify → Blobs y entra con esos datos. |
+| Olvidé la contraseña | En Netlify → Project configuration → Environment variables pon una contraseña nueva en `ADMIN_PASSWORD` (mínimo 10 caracteres). Después borra la clave `auth` del almacén `admin` en Netlify → Blobs, vuelve a desplegar y entra con ella. |
+| «El panel aún no tiene contraseña» | Falta la variable `ADMIN_PASSWORD` en Netlify (o tiene menos de 10 caracteres). Créala y vuelve a desplegar. |
+| Borré algo por error | Copia de seguridad → Elegir archivo de copia… y elige la última copia que descargaste. |
 | Una foto no se sube | Usa JPG o PNG. Las fotos HEIC del iPhone pueden fallar: haz una captura de la foto y sube la captura. |
 | No puedo eliminar una sección | Tiene productos que solo están en ella. Muévelos a otra sección o elimínalos primero. |
-| No llega el email de un pedido | Mira la carpeta de spam. Comprueba en Netlify que existen `ORDER_EMAIL` y `RESEND_API_KEY`, y mira Logs → Functions → submission-created. El pedido está siempre en Forms → pedido. |
+| No llega el email de un pedido | Mira la carpeta de spam. Comprueba en Netlify que existen `ORDER_EMAIL` y `RESEND_API_KEY`, y mira Logs → Functions → submission-created. Si llegaron más de 20 pedidos en una hora o 90 en un día, se pausan los emails (recibes un aviso). El pedido está siempre en Forms → pedido. |
 | El pie muestra tu-email@ejemplo.com | Falta la variable `ORDER_EMAIL` en Netlify, o guarda tu email en Apariencia. |
 
 Consejos:

@@ -184,3 +184,6 @@ fieldset.field legend { font-size: 0.9rem; padding: 0 4px; }
   .admin-actions .btn-link { padding: 4px; font-size: 0.8rem; }
   .toolbar select { min-width: 0; flex: 1; }
 }
+
+.backup-sep { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+#backup-dialog .dialog-body p { margin: 0 0 12px; }

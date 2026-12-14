@@ -12,6 +12,8 @@
  *                   onboarding@resend.dev only delivers to the email of your Resend account,
  *                   so create the Resend account with ORDER_EMAIL. To send from your own domain,
  *                   verify it in Resend and set e.g. "Mi Tienda <pedidos@your-domain.com>".
+ * Anti-spam: submissions without a name or products are skipped, and at most MAX_PER_HOUR /
+ * MAX_PER_DAY emails are sent (then one warning email). Every order is still saved in Netlify Forms.
  * If anything fails, the order is still saved in Netlify → Forms → pedido.
  */
 import { connectLambda, getStore } from "@netlify/blobs";
@@ -24,10 +26,14 @@ const esc = (s) =>
 const clean = (s, max = 4000) => String(s ?? "").replace(/\r/g, "").trim().slice(0, max);
 const oneLine = (s, max) => clean(s, max).replace(/[\n\t]+/g, " ");
 
+// Anti-spam: at most this many order emails per hour / per day (Resend's free plan allows 100 a day).
+// Beyond that, orders are only saved in Netlify Forms and you get one warning email.
+const MAX_PER_HOUR = 20;
+const MAX_PER_DAY = 90;
+
 /** Shop name and contact email saved in the panel → Apariencia (if any). */
-async function savedSettings(event) {
+async function savedSettings() {
   try {
-    connectLambda(event);
     const s = (await getStore("catalog").get("settings", { type: "json" })) || {};
     return {
       name: (typeof s.shopName === "string" && s.shopName.trim()) || DEFAULT_NAME,
@@ -36,6 +42,41 @@ async function savedSettings(event) {
   } catch {
     return { name: DEFAULT_NAME, email: "" };
   }
+}
+
+/** Counts this email. Returns "ok", "warn" (first one over the limit) or "over". */
+async function takeQuota() {
+  try {
+    const store = getStore("orders", { consistency: "strong" });
+    const now = new Date().toISOString();
+    const bump = async (key) => {
+      const n = ((await store.get(key, { type: "json" })) || 0) + 1;
+      await store.setJSON(key, n);
+      return n;
+    };
+    const hour = await bump(`mail-hour/${now.slice(0, 13)}`);
+    const day = await bump(`mail-day/${now.slice(0, 10)}`);
+    if (hour <= MAX_PER_HOUR && day <= MAX_PER_DAY) return "ok";
+    return hour === MAX_PER_HOUR + 1 || day === MAX_PER_DAY + 1 ? "warn" : "over";
+  } catch (err) {
+    console.error("Email counter unavailable, sending anyway:", err);
+    return "ok";
+  }
+}
+
+async function sendEmail(key, body) {
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) return true;
+    console.error(`Order email failed (${res.status}): ${(await res.text()).slice(0, 500)}`);
+  } catch (err) {
+    console.error("Order email failed:", err);
+  }
+  return false;
 }
 
 export const handler = async (event) => {
@@ -62,7 +103,15 @@ export const handler = async (event) => {
     pedido: clean(d.pedido, 8000),
     total: oneLine(d.total, 60),
   };
-  const saved = await savedSettings(event);
+  // A real order always has a name and products (the shop fills them); anything else is junk.
+  if (!order.nombre || !order.pedido) return { statusCode: 200, body: "Ignored (empty)" };
+
+  try {
+    connectLambda(event);
+  } catch {
+    /* Blobs unavailable: defaults are used */
+  }
+  const saved = await savedSettings();
   const name = saved.name;
   const to = (process.env.ORDER_EMAIL || saved.email).trim();
   if (!EMAIL.test(to)) {
@@ -70,6 +119,21 @@ export const handler = async (event) => {
     return { statusCode: 200, body: "No email configured" };
   }
   const from = (process.env.RESEND_FROM || `${name.replace(/[<>"]/g, "")} <onboarding@resend.dev>`).trim();
+
+  const quota = await takeQuota();
+  if (quota === "over") return { statusCode: 200, body: "Limit reached" };
+  if (quota === "warn") {
+    await sendEmail(key, {
+      from,
+      to: [to],
+      subject: `Aviso: muchos pedidos en ${name}`,
+      text:
+        `Se han recibido más de ${MAX_PER_HOUR} pedidos en una hora o ${MAX_PER_DAY} en un día.\n` +
+        "Puede ser spam. Hasta la próxima hora/día no se enviarán más emails de pedidos,\n" +
+        "pero todos quedan guardados en Netlify → Forms → pedido.",
+    });
+    return { statusCode: 200, body: "Limit warning sent" };
+  }
   const when = new Date(payload.created_at || Date.now()).toLocaleString("es-ES", { timeZone: "Europe/Madrid" });
 
   const text = [
@@ -118,19 +182,5 @@ export const handler = async (event) => {
   };
   if (EMAIL.test(order.email)) body.reply_to = order.email;
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      console.error(`Order email failed (${res.status}): ${(await res.text()).slice(0, 500)}`);
-      return { statusCode: 200, body: "Email failed" };
-    }
-  } catch (err) {
-    console.error("Order email failed:", err);
-    return { statusCode: 200, body: "Email failed" };
-  }
-  return { statusCode: 200, body: "Sent" };
+  return { statusCode: 200, body: (await sendEmail(key, body)) ? "Sent" : "Email failed" };
 };

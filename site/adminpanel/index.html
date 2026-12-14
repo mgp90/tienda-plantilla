@@ -37,6 +37,7 @@
         <a href="../" class="logo" target="_blank" rel="noopener"><img src="../images/logo.png" alt="" data-shop="logo"><span>Admin</span></a>
         <div class="admin-actions">
           <a class="btn-link" href="../" target="_blank" rel="noopener">Ver tienda ↗</a>
+          <button class="btn-link" id="open-backup">Copia de seguridad</button>
           <button class="btn-link" id="open-password">Cambiar contraseña</button>
           <button class="btn-link" id="logout">Salir</button>
         </div>
@@ -50,9 +51,6 @@
       </div>
     </header>
 
-    <main class="container">
-      <p class="banner warn" id="default-warning" hidden>
-        ⚠ Estás usando la contraseña por defecto. <button class="btn-link" id="warn-change">Cámbiala ahora</button>
       </p>
       <p class="banner info" id="seed-info" hidden>
         Todavía no has guardado cambios desde el panel: se muestra el catálogo inicial. Se guardará en cuanto hagas el primer cambio.
@@ -239,6 +237,29 @@
     </form>
   </dialog>
 
+  <!-- Backup -->
+  <dialog id="backup-dialog" class="admin-dialog small">
+    <form method="dialog">
+      <div class="dialog-head">
+        <h2>Copia de seguridad</h2>
+        <button type="button" class="icon-button" data-cancel aria-label="Cerrar">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p>Descarga un archivo con todas tus secciones, productos (precios, opciones y descripciones) y la apariencia.
+          Guárdalo en tu ordenador o en la nube, y haz una copia nueva después de cambios importantes.</p>
+        <button type="button" class="btn btn-primary" id="backup-download">Descargar copia</button>
+        <hr class="backup-sep">
+        <p><strong>Restaurar una copia</strong> sustituye el catálogo y la apariencia actuales por los del archivo.
+          Las fotos subidas siguen en la web; la contraseña no cambia.</p>
+        <label class="btn btn-light upload-btn">
+          Elegir archivo de copia…
+          <input type="file" id="backup-restore" accept="application/json,.json" hidden>
+        </label>
+        <p class="form-error" id="backup-error" hidden></p>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Password -->
   <dialog id="password-dialog" class="admin-dialog small">
     <form id="password-form" method="dialog" novalidate>
@@ -256,8 +277,8 @@
           <input id="pw-current" type="password" autocomplete="current-password" required>
         </div>
         <div class="field">
-          <label for="pw-new">Nueva contraseña (mínimo 6 caracteres)</label>
-          <input id="pw-new" type="password" autocomplete="new-password" minlength="6" required>
+          <label for="pw-new">Nueva contraseña (mínimo 10 caracteres)</label>
+          <input id="pw-new" type="password" autocomplete="new-password" minlength="10" required>
         </div>
         <div class="field">
           <label for="pw-repeat">Repite la nueva contraseña</label>

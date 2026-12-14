@@ -22,14 +22,15 @@ Necesitas una cuenta de [GitHub](https://github.com), de [Netlify](https://netli
 3. **Activa el formulario.** En Netlify → **Project configuration → Forms**, pulsa
    **Enable form detection**. Después **Deploys → Trigger deploy → Deploy project**.
    En **Forms** debe aparecer el formulario `pedido`.
-4. **Configura tu email** (apartado siguiente) y vuelve a desplegar.
-5. **Entra en el panel**: `https://TU-WEB.netlify.app/adminpanel/` con usuario **admin** y contraseña
-   **1234**. **Cambia la contraseña enseguida**, y en **Apariencia** pon tu nombre, logo y colores.
+4. **Configura tu email y la contraseña del panel** con las variables del apartado siguiente,
+   y vuelve a desplegar.
+5. **Entra en el panel**: `https://TU-WEB.netlify.app/adminpanel/` con el usuario `ADMIN_USER`
+   (o **admin**) y la contraseña `ADMIN_PASSWORD`. En **Apariencia** pon tu nombre, logo y colores.
    Haz un pedido de prueba (revisa también la carpeta de spam).
 
-## Tu email: variables de Netlify
+## Variables de Netlify (tu email y tu contraseña)
 
-El email **no está escrito en el código**: se rellena con variables en Netlify →
+El email y la contraseña **no están escritos en el código**: se rellenan con variables en Netlify →
 **Project configuration → Environment variables → Add a variable**.
 
 | Variable | Obligatoria | Qué es |
@@ -37,7 +38,11 @@ El email **no está escrito en el código**: se rellena con variables en Netlify
 | `ORDER_EMAIL` | Sí | Tu email. Ahí llegan los pedidos, y es el email de contacto que ve el cliente hasta que guardes otro en el panel → Apariencia. |
 | `RESEND_API_KEY` | Sí | La clave de Resend para enviar los emails de pedidos (ver abajo). Márcala como secreta. |
 | `RESEND_FROM` | No | Remitente si tienes dominio propio verificado en Resend, p. ej. `Mi Tienda <pedidos@mi-dominio.com>`. |
-| `ADMIN_USER`, `ADMIN_PASSWORD` | No | Usuario y contraseña iniciales del panel en lugar de admin / 1234. |
+| `ADMIN_PASSWORD` | Sí | Contraseña para entrar al panel la primera vez (mínimo 10 caracteres). Sin ella **nadie puede entrar**: la plantilla no trae contraseña por defecto. Márcala como secreta. |
+| `ADMIN_USER` | No | Usuario del panel. Si no la pones, es `admin`. |
+
+Después de cambiar la contraseña desde el panel, `ADMIN_PASSWORD` ya no se usa (puedes borrarla).
+Solo vuelve a usarse si recuperas el acceso (ver «Seguridad»).
 
 Después de añadir o cambiar variables, haz **Deploys → Trigger deploy → Deploy project**.
 
@@ -84,13 +89,24 @@ el motivo. Aunque falle el email, el pedido queda siempre guardado en **Forms �
 | `netlify/functions/` | Servidor: login, catálogo, apariencia, fotos y email de pedidos (`submission-created.mjs`) |
 | `netlify.toml` | Configuración de Netlify |
 
-## Seguridad del panel
+## Seguridad
 
-- La dirección `/adminpanel/` no aparece enlazada en la tienda ni en buscadores.
+- **Sin contraseña por defecto**: el panel solo se abre con la `ADMIN_PASSWORD` que tú pongas en Netlify.
+- Contraseñas de **10 caracteres o más**; el panel rechaza las demasiado fáciles (1234567890, password…).
 - La contraseña se guarda cifrada (hash), la sesión caduca a las 8 horas y tras 5 intentos fallidos
-  el acceso se bloquea 15 minutos.
-- Si olvidas la contraseña: crea las variables `ADMIN_USER` y `ADMIN_PASSWORD` en Netlify, borra la
-  clave `auth` del almacén `admin` en **Netlify → Blobs** y entra con esos datos.
+  el acceso se bloquea 15 minutos. Cambiar la contraseña cierra todas las sesiones abiertas.
+- La dirección `/adminpanel/` no aparece enlazada en la tienda ni en buscadores.
+- **Cabeceras de seguridad** (en `netlify.toml`): la web solo carga scripts, estilos e imágenes propios,
+  no se puede mostrar dentro de otra página y siempre va por HTTPS. Si añades algo externo
+  (Google Analytics, un mapa, un vídeo…), hay que permitirlo en la `Content-Security-Policy`.
+- **Anti-spam de pedidos**: se ignoran envíos sin nombre o sin productos, y se mandan como máximo
+  20 emails por hora y 90 al día (luego un aviso). Todos los pedidos quedan en **Forms → pedido**.
+- **Copia de seguridad**: en el panel, **Copia de seguridad → Descargar copia** guarda un archivo con el
+  catálogo y la apariencia; **Restaurar** lo vuelve a cargar. Hazla después de cambios importantes.
+- **Si olvidas la contraseña**: pon una nueva en la variable `ADMIN_PASSWORD`, borra la clave `auth`
+  del almacén `admin` en **Netlify → Blobs**, vuelve a desplegar y entra con ella.
+- Activa la **verificación en dos pasos** en tus cuentas de GitHub, Netlify, Resend y email:
+  quien entre en ellas controla la tienda.
 
 ## Probar en tu ordenador
 
@@ -100,7 +116,8 @@ La tienda sola (sin panel):
 python -m http.server 8000 -d site
 ```
 
-La tienda **con el panel** (la primera vez ejecuta `npm install`):
+La tienda **con el panel** (la primera vez ejecuta `npm install`, y crea un archivo `.env` con la línea
+`ADMIN_PASSWORD=una-contraseña-de-prueba` para poder entrar; `.env` nunca se sube a GitHub):
 
 ```powershell
 npx netlify dev --offline --port 8888

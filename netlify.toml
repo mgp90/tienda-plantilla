@@ -6,6 +6,22 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Cabeceras de seguridad para toda la web:
+# - Content-Security-Policy: solo se cargan scripts, estilos, imágenes y conexiones de esta misma web,
+#   y nadie puede mostrarla dentro de otra página (protege el panel de «clickjacking»).
+# - El resto impide que el navegador malinterprete archivos, limita la información enviada a otras webs,
+#   desactiva cámara/micrófono/ubicación y obliga a usar HTTPS.
+# Si algún día añades algo externo (Google Analytics, un mapa, un vídeo…), hay que permitirlo aquí.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Strict-Transport-Security = "max-age=31536000"
+
 # El panel y la API no deben aparecer en buscadores.
 [[headers]]
   for = "/adminpanel/*"

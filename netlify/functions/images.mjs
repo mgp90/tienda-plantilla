@@ -34,7 +34,12 @@ export default async (req) => {
     const data = await store().get(path, { type: "arrayBuffer" });
     if (!data) return new Response("Not found", { status: 404 });
     return new Response(data, {
-      headers: { "Content-Type": FORMATS[m[1]].type, "Cache-Control": "public, max-age=31536000, immutable" },
+      headers: {
+        "Content-Type": FORMATS[m[1]].type,
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+      },
     });
   }
 
