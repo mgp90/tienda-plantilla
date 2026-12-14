@@ -24,7 +24,7 @@ const slug = (v) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 // Only our own images: static files in /images or photos uploaded through the panel.
-const IMAGE_RE = /^(images\/[a-z0-9._-]+\.(jpg|jpeg|png|webp)|\/api\/images\/[a-z0-9-]+\.(jpg|png))$/i;
+const IMAGE_RE = /^(images\/[a-z0-9._-]+\.(jpg|jpeg|png|webp)|\/api\/images\/[a-z0-9-]+\.(jpg|png|webp))$/i;
 const image = (v) => {
   const s = str(v, 300);
   return IMAGE_RE.test(s) ? s : null;

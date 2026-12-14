@@ -21,8 +21,11 @@
 
   const hasOptions = (p) => Array.isArray(p.options) && p.options.length > 0;
 
+  /** Lighter WebP copy of a photo in site/images (made with the command in the README). If one is missing,
+   *  the error listener at the end falls back to the .jpg. Photos uploaded from the panel are used as they are. */
+  const webp = (src) => String(src || "").replace(/^(\/?images\/[^?#]+)\.jpg$/, "$1.webp");
   /** Small version of a photo (images/thumbs/… or /api/images/thumbs/…) for cards and lists; faster on phones. */
-  const thumb = (src) => String(src || "").replace(/^(\/?(?:api\/)?images\/)(?!thumbs\/)([^/]+\.jpg)$/, "$1thumbs/$2");
+  const thumb = (src) => webp(String(src || "").replace(/^(\/?(?:api\/)?images\/)(?!thumbs\/)([^/]+\.(?:jpg|webp))$/, "$1thumbs/$2"));
 
   /** Price of a product for a given option index; null means "consultar precio". */
   function unitPrice(p, opt) {
@@ -318,7 +321,7 @@
   function showImage(i) {
     const n = current.images.length;
     imageIndex = (i + n) % n;
-    galleryImage.src = current.images[imageIndex] || "";
+    galleryImage.src = webp(current.images[imageIndex]);
     galleryImage.alt = `${current.title} (imagen ${imageIndex + 1} de ${n})`;
     thumbs.querySelectorAll("button").forEach((b, j) => b.classList.toggle("active", j === imageIndex));
   }
@@ -604,12 +607,16 @@
     }
   });
 
-  // If a thumbnail doesn't exist (e.g. a newly added photo), fall back to the full-size image.
+  // Missing copies (e.g. a photo added by hand): WebP → JPG, then thumbnail → full-size image.
   document.addEventListener(
     "error",
     (e) => {
       const img = e.target;
-      if (img.tagName === "IMG" && img.src.includes("/images/thumbs/")) img.src = img.src.replace("/images/thumbs/", "/images/");
+      if (img.tagName !== "IMG") return;
+      const url = new URL(img.src, location.href);
+      if (url.origin !== location.origin) return;
+      if (/^\/images\/.+\.webp$/.test(url.pathname)) img.src = url.pathname.replace(/\.webp$/, ".jpg");
+      else if (url.pathname.includes("/images/thumbs/")) img.src = url.pathname.replace("/images/thumbs/", "/images/");
     },
     true
   );
@@ -617,34 +624,99 @@
   /* ======================= Init ======================= */
   ShopTheme.apply(settings);
   document.getElementById("year").textContent = new Date().getFullYear();
-  /** Loads the catalog saved from the admin panel; keeps js/products.js if there is none or it can't be reached. */
-  async function loadCatalog() {
+  /*
+   * Catalog loading, fastest first:
+   * - The last catalog seen is remembered in the browser, so returning visitors get the page at once
+   *   and the fresh catalog (/api/catalog) is checked in the background; if it changed, the page updates.
+   * - First visit: waits for /api/catalog (max 5 s). No saved catalog (404): js/products.js.
+   */
+  const CATALOG_KEY = "tienda-catalog-v1";
+  const validCatalog = (c) => c && Array.isArray(c.sections) && Array.isArray(c.products);
+
+  function cachedCatalog() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CATALOG_KEY));
+      return validCatalog(c) ? c : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Returns the saved catalog, null if none was ever saved (404), or undefined if it couldn't be reached. */
+  async function fetchCatalog() {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 5000);
     try {
       const res = await fetch("/api/catalog", { signal: ctrl.signal, cache: "no-cache" });
-      if (!res.ok) return;
+      if (res.status === 404) return null;
+      if (!res.ok) return undefined;
       const data = await res.json();
-      if (Array.isArray(data.sections) && Array.isArray(data.products)) {
-        catalog.sections = data.sections;
-        catalog.products = data.products;
-      }
+      return validCatalog(data) ? { sections: data.sections, products: data.products } : undefined;
     } catch {
-      /* offline or not deployed: use js/products.js */
+      return undefined; // offline or not deployed
     } finally {
       clearTimeout(timer);
     }
   }
 
-  (async () => {
-    app.innerHTML = `<p class="loading">Cargando…</p>`;
-    const [, saved] = await Promise.all([loadCatalog(), ShopTheme.load()]);
-    settings = saved;
-    ShopTheme.apply(settings);
+  /** Puts `next` in place; returns true if anything changed. */
+  function useCatalog(next) {
+    const c = next || { sections: SECTIONS, products: PRODUCTS };
+    if (JSON.stringify(c.sections) === JSON.stringify(catalog.sections) && JSON.stringify(c.products) === JSON.stringify(catalog.products))
+      return false;
+    catalog.sections = c.sections;
+    catalog.products = c.products;
+    return true;
+  }
+
+  function remember(fresh) {
+    try {
+      if (fresh) localStorage.setItem(CATALOG_KEY, JSON.stringify(fresh));
+      else localStorage.removeItem(CATALOG_KEY);
+    } catch {
+      /* storage full or blocked: no cache, the page still works */
+    }
+  }
+
+  function start() {
     cart = loadCart();
     window.addEventListener("hashchange", router);
     app.innerHTML = "";
     router();
     renderCart();
-  })();
+  }
+
+  /** Re-draws the current page after a background update, keeping the scroll position. */
+  function refreshView() {
+    const y = window.scrollY;
+    cart = loadCart();
+    router();
+    window.scrollTo(0, y);
+    renderCart();
+  }
+
+  ShopTheme.load().then((saved) => {
+    const changed = JSON.stringify(saved) !== JSON.stringify(settings);
+    settings = saved;
+    ShopTheme.apply(settings);
+    if (changed && app.querySelector(".hero, .cta, .howto")) refreshView(); // texts that use the name/email
+  });
+
+  const cached = cachedCatalog();
+  if (cached) {
+    useCatalog(cached);
+    start();
+    fetchCatalog().then((fresh) => {
+      if (fresh === undefined) return; // keep showing the remembered catalog
+      remember(fresh);
+      if (useCatalog(fresh)) refreshView();
+    });
+  } else {
+    app.innerHTML = `<p class="loading">Cargando…</p>`;
+    fetchCatalog().then((fresh) => {
+      if (fresh !== undefined) remember(fresh);
+      if (fresh) useCatalog(fresh);
+      start();
+    });
+  }
 })();

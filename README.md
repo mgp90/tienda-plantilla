@@ -83,7 +83,8 @@ el motivo. Aunque falle el email, el pedido queda siempre guardado en **Forms �
 | `site/js/theme.js` | Nombre, lema, logo y colores iniciales |
 | `site/js/app.js` | Lógica de la tienda |
 | `site/css/styles.css` | Estilos |
-| `site/images/` | Fotos de ejemplo (y `thumbs/`: copias pequeñas para el móvil) |
+| `site/images/` | Fotos de ejemplo (y `thumbs/`: copias pequeñas para el móvil; cada una con su copia `.webp`) |
+| `scripts/crear-webp.py` | Crea las copias `.webp` de las fotos añadidas a mano |
 | `site/adminpanel/` | Panel de administración |
 | `site/gracias.html` | Página tras enviar el pedido |
 | `netlify/functions/` | Servidor: login, catálogo, apariencia, fotos y email de pedidos (`submission-created.mjs`) |
@@ -141,3 +142,19 @@ Las fotos subidas desde el panel se reducen y generan su miniatura solas. Si añ
 ```powershell
 python -c "from PIL import Image; import glob, os; [Image.open(f).convert('RGB').resize((440, round(440*Image.open(f).height/Image.open(f).width))).save('site/images/thumbs/'+os.path.basename(f), quality=78) for f in glob.glob('site/images/*.jpg') if not os.path.exists('site/images/thumbs/'+os.path.basename(f))]"
 ```
+
+Después crea sus copias `.webp`, un 30 % más ligeras (opcional: sin ellas la web usa las `.jpg`):
+
+```powershell
+python scripts/crear-webp.py
+```
+
+## Velocidad
+
+- **Catálogo al instante**: el navegador recuerda el último catálogo, así que al volver a entrar la tienda
+  aparece sin esperar y comprueba los cambios en segundo plano (si hay alguno, la página se actualiza sola).
+- **Fotos WebP**: las fotos de `site/images` tienen copia `.webp` y las que subes desde el panel se guardan
+  en WebP (en navegadores que no pueden crearlo, en JPG).
+- **Caché**: las fotos subidas desde el panel se sirven desde la red de Netlify (CDN) sin volver a ejecutar
+  la función, y el navegador guarda las de `site/images` 1 día (si sustituyes una foto por otra con el
+  mismo nombre, algún visitante puede ver la antigua hasta 1 día; mejor usa un nombre nuevo).

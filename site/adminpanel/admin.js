@@ -7,7 +7,7 @@
   const money = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const thumb = (src) => String(src || "").replace(/^(\/?(?:api\/)?images\/)(?!thumbs\/)([^/]+\.jpg)$/, "$1thumbs/$2");
+  const thumb = (src) => String(src || "").replace(/^(\/?(?:api\/)?images\/)(?!thumbs\/)([^/]+\.(?:jpg|webp))$/, "$1thumbs/$2");
   const imgUrl = (src) => (src && !src.startsWith("/") ? `../${src}` : src); // static paths are relative to the site root
   const slug = (v) =>
     String(v || "")
@@ -322,19 +322,31 @@
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    if (format === "webp") {
+      const url = canvas.toDataURL("image/webp", quality);
+      // Browsers that can't create WebP (older Safari) return PNG instead: then use JPEG.
+      if (url.startsWith("data:image/webp")) return url.split(",")[1];
+      return null;
+    }
     return canvas.toDataURL("image/jpeg", quality).split(",")[1];
   }
 
   async function uploadPhoto(file) {
     if (!file.type.startsWith("image/")) throw new Error(`«${file.name}» no es una imagen.`);
-    let full, small;
+    let full, small, format = "webp";
     try {
-      full = await resize(file, 1000, 0.82);
-      small = await resize(file, 440, 0.78);
+      // WebP is about 25% lighter than JPEG; fall back to JPEG where the browser can't create it.
+      full = await resize(file, 1000, 0.8, "webp");
+      small = full && (await resize(file, 440, 0.75, "webp"));
+      if (!full || !small) {
+        format = "jpg";
+        full = await resize(file, 1000, 0.82);
+        small = await resize(file, 440, 0.78);
+      }
     } catch {
       throw new Error(`No se pudo leer «${file.name}». Prueba con una foto JPG o PNG.`);
     }
-    const { src } = await api("/api/images", { method: "POST", body: JSON.stringify({ full, thumb: small }) });
+    const { src } = await api("/api/images", { method: "POST", body: JSON.stringify({ full, thumb: small, format }) });
     return src;
   }
 

@@ -22,6 +22,14 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
     Strict-Transport-Security = "max-age=31536000"
 
+# Fotos de site/images: el navegador las guarda 1 día y, pasado ese tiempo, las sigue mostrando
+# al instante mientras comprueba en segundo plano si cambiaron (hasta 30 días).
+# Si sustituyes una foto por otra con el mismo nombre, algunos visitantes verán la antigua hasta 1 día.
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=2592000"
+
 # El panel y la API no deben aparecer en buscadores.
 [[headers]]
   for = "/adminpanel/*"
